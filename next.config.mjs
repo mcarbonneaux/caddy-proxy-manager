@@ -19,6 +19,7 @@ const nextConfig = {
       bodySizeLimit: '2mb'
     }
   },
+  basePath: process.env.BASE_PATH ?? "",
   output: 'standalone',
   poweredByHeader: false,
   // Security headers (CSP, etc.) are set per-request in proxy.ts middleware

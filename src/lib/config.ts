@@ -161,6 +161,10 @@ export const config = {
   },
   caddyApiUrl: process.env.CADDY_API_URL ?? DEFAULT_CADDY_URL,
   baseUrl: process.env.BASE_URL ?? "http://localhost:3000",
+  basePath: process.env.BASE_PATH ?? "",
+  trustedProxies: process.env.TRUSTED_PROXIES
+    ? process.env.TRUSTED_PROXIES.split(",").map((s) => s.trim()).filter(Boolean)
+    : [],
   get adminUsername() {
     return getAdminCredentials().username;
   },

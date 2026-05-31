@@ -26,8 +26,8 @@ export default defineConfig({
       NODE_ENV: 'test',
     },
     include: [
-      resolve(__dirname, 'unit/**/*.test.ts'),
-      resolve(__dirname, 'integration/**/*.test.ts'),
+      resolve(__dirname, 'unit/**/*.test.ts').replace(/\\/g, '/'),
+      resolve(__dirname, 'integration/**/*.test.ts').replace(/\\/g, '/'),
     ],
     // Suppress console output from production code during tests (e.g. expected
     // warn/error calls when intentionally feeding bad input to parsers).

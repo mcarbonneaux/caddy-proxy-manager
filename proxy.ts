@@ -2,22 +2,10 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import crypto from "node:crypto";
 import { auth } from "@/src/lib/auth";
-
-/**
- * Next.js Proxy for route protection.
- * Provides defense-in-depth by checking authentication at the edge
- * before requests reach page components.
- *
- * Note: Proxy always runs on Node.js runtime.
- */
+import { resolveBasePath } from "@/src/lib/base-path";
 
 const isDev = process.env.NODE_ENV === "development";
 
-/**
- * Build a nonce-based Content-Security-Policy per request.
- * Next.js reads the nonce from the CSP request header and applies it
- * to all inline scripts it generates.
- */
 function buildCsp(nonce: string): string {
   const directives = [
     "default-src 'self'",
@@ -37,16 +25,17 @@ function buildCsp(nonce: string): string {
 
 export default async function middleware(req: NextRequest) {
   const pathname = req.nextUrl.pathname;
+  const basePath = resolveBasePath(req);
 
   // Allow public routes
   if (
-    pathname === "/login" ||
-    pathname === "/portal" ||
-    pathname.startsWith("/api/auth") ||
-    pathname === "/api/health" ||
-    pathname === "/api/instances/sync" ||
-    pathname.startsWith("/api/v1/") ||
-    pathname.startsWith("/api/forward-auth/")
+    pathname === `${basePath}/login` ||
+    pathname === `${basePath}/portal` ||
+    pathname.startsWith(`${basePath}/api/auth`) ||
+    pathname === `${basePath}/api/health` ||
+    pathname === `${basePath}/api/instances/sync` ||
+    pathname.startsWith(`${basePath}/api/v1/`) ||
+    pathname.startsWith(`${basePath}/api/forward-auth/`)
   ) {
     return NextResponse.next();
   }
@@ -56,8 +45,8 @@ export default async function middleware(req: NextRequest) {
   const isAuthenticated = !!session?.user;
 
   // Redirect unauthenticated users to login
-  if (!isAuthenticated && !pathname.startsWith("/login")) {
-    const loginUrl = new URL("/login", req.url);
+  if (!isAuthenticated) {
+    const loginUrl = new URL(`${basePath}/login`, req.url);
     return NextResponse.redirect(loginUrl);
   }
 
