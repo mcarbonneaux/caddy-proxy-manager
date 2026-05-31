@@ -86,7 +86,7 @@ export function resolveBasePath(req: NextRequest): string {
   const cidrs = parseTrustedProxies(raw);
   if (cidrs.length === 0) return staticFallback;
 
-  const sourceIp = req.ip ?? req.headers.get("x-real-ip");
+  const sourceIp = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? req.headers.get("x-real-ip");
   const trusted = raw === "*" || (sourceIp !== null && isTrustedIp(sourceIp, cidrs));
 
   if (!trusted) return staticFallback;

@@ -6,9 +6,10 @@ function makeReq(opts: {
   headers?: Record<string, string>;
 }): NextRequest {
   const url = 'http://localhost/dashboard';
-  const headersInit = new Headers(opts.headers ?? {});
+  const allHeaders: Record<string, string> = { ...opts.headers };
+  if (opts.ip) allHeaders['x-forwarded-for'] = opts.ip;
+  const headersInit = new Headers(allHeaders);
   const req = {
-    ip: opts.ip ?? null,
     headers: headersInit,
     url,
     nextUrl: new URL(url),
